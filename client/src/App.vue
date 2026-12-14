@@ -93,6 +93,9 @@ import PlayerService from "./services/player.service";
 
 export default defineComponent({
   name: "Dots",
+  /**
+   * Returns the board size, the seated player, and the latest match snapshot.
+   */
   data() {
     return {
       width: 800,
@@ -111,30 +114,53 @@ export default defineComponent({
       seatRefused: false,
     };
   },
+  /**
+   * Connects this window and stores the player the server assigns.
+   */
   created(): void {
     PlayerService.addPlayerObserver(this.activePlayerHandler);
     this.socketServiceInstance.setupSocketConnection(this.stateHandler, () => {
       this.seatRefused = true;
     });
   },
+  /**
+   * Draws the empty grid once the canvas is on the page.
+   */
   mounted(): void {
     this.drawGrid();
   },
+  /**
+   * Closes the socket when this window goes away.
+   */
   beforeUnmount(): void {
     this.socketServiceInstance.disconnect();
   },
   computed: {
+    /**
+     * Describes the end-game note and whether this player may confirm.
+     */
     endStatus(): { note: string; canConfirm: boolean } {
       return endRequestView(this.phase, this.endRequests, this.activePlayer?.order ?? null, this.opponent);
     },
+    /**
+     * Describes the opponent buttons and waiting note for this window.
+     */
     choice(): { choices: { id: "person" | "computer"; label: string }[]; note: string } {
       return opponentChoiceView(this.phase, this.opponent, this.activePlayer?.order ?? null, this.seatRefused);
     },
   },
   methods: {
+    /**
+     * Stores the player assigned to this window.
+     * @param player The player the server registered.
+     */
     activePlayerHandler(player: Player): void {
       this.activePlayer = player;
     },
+    /**
+     * Copies a match snapshot into the page and redraws the board.
+     * @param state The latest match snapshot.
+     */
     stateHandler(state: GameState): void {
       this.phase = state.phase;
       this.activeOrder = state.activeOrder;
@@ -146,24 +172,43 @@ export default defineComponent({
       this.opponent = state.opponent;
       this.draw();
     },
+    /**
+     * Rebuilds the intersections and draws them.
+     */
     drawGrid(): void {
       this.coordinates = buildIntersections();
       this.draw();
     },
+    /**
+     * Finds the intersection nearest a point on the bitmap.
+     * @param bitmapX The horizontal bitmap position.
+     * @param bitmapY The vertical bitmap position.
+     */
     getClosestNodeCoordinates(bitmapX: number, bitmapY: number) {
       return nearestIntersection(bitmapX, bitmapY, this.coordinates);
     },
+    /**
+     * Paints the current grid, areas, and dots.
+     */
     draw(): void {
       const canvas = this.$refs.gameLevel as HTMLCanvasElement | undefined;
       const ctx = canvas?.getContext("2d");
       if (!ctx) return;
       paintGame(ctx, this.coordinates, this.dots, this.areas);
     },
+    /**
+     * Converts a mouse event on the canvas into a bitmap point.
+     * @param args The mouse event from the canvas.
+     */
     bitmapPoint(args: MouseEvent): { x: number; y: number } | undefined {
       const canvas = args.currentTarget as HTMLCanvasElement | null;
       if (!canvas || !canvas.clientWidth || !canvas.clientHeight) return;
       return eventToBitmap(args.offsetX, args.offsetY, canvas.width, canvas.height, canvas.clientWidth, canvas.clientHeight);
     },
+    /**
+     * Shows a faded dot where the local player would place, while the match is playing.
+     * @param args The mouse event from the canvas.
+     */
     handleMouseMove(args: MouseEvent): void {
       const tempCanvas = this.$refs.tempLevel as HTMLCanvasElement | undefined;
       const ctx = tempCanvas?.getContext("2d");
@@ -178,6 +223,10 @@ export default defineComponent({
       ctx.fillStyle = PLAYER_COLORS[this.activePlayer.order].replace(/,\s*[\d.]+\)$/, ", 0.45)");
       ctx.fill();
     },
+    /**
+     * Sends a placement when it is this player's turn.
+     * @param args The mouse event from the canvas.
+     */
     handleClick(args: MouseEvent): void {
       const bitmap = this.bitmapPoint(args);
       if (!bitmap) return;
@@ -185,9 +234,16 @@ export default defineComponent({
       if (!closest || this.activeOrder !== this.activePlayer?.order) return;
       this.socketServiceInstance.sendNewNode(closest.x, closest.y);
     },
+    /**
+     * Sends this player's request to stop the match.
+     */
     endGame(): void {
       this.socketServiceInstance.sendEndGame();
     },
+    /**
+     * Sends the first player's choice of opponent.
+     * @param opponent A person or the computer.
+     */
     chooseOpponent(opponent: "person" | "computer"): void {
       this.socketServiceInstance.chooseOpponent(opponent);
     },

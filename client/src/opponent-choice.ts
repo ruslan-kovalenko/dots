@@ -5,6 +5,13 @@ export interface OpponentChoice {
   label: string;
 }
 
+/**
+ * Decides which opponent buttons the first player sees while the match is waiting.
+ * @param phase The current match phase.
+ * @param opponent The choice already stored, when one exists.
+ * @param localOrder This window's playing order.
+ * @param refused Whether this window was turned away because a computer is already seated.
+ */
 export function opponentChoiceView(
   phase: "waiting" | "playing" | "ended",
   opponent: OpponentKind,

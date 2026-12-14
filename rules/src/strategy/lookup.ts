@@ -9,6 +9,11 @@ import UpRightSubstrategy from "./substrategy/upright-substrategy";
 import RightSubstrategy from "./substrategy/right-substrategy";
 
 class Lookup {
+  /**
+   * Takes the first step of a loop and continues the walk in the direction that step implies.
+   * @param chain The walk that already holds its starting dot.
+   * @param playerStorage The mover's dots the walk may step to.
+   */
   static starter(chain: Chain, playerStorage: Node[]): void {
     const initialSubstrategy = new InitialSubstrategy();
     const nextNodes = initialSubstrategy.nextNodeFilterSearch(chain.tail!, playerStorage);
@@ -24,6 +29,14 @@ class Lookup {
     this.strategyRunner(chain, playerStorage, node, substrategy, generalDirection);
   }
 
+  /**
+   * Follows next steps until the walk closes or no legal step remains.
+   * @param chain The walk being extended.
+   * @param playerStorage The mover's dots the walk may step to.
+   * @param starterNode The dot the walk just stepped to.
+   * @param initialSubstrategy The direction rule for the next search.
+   * @param generalDirection Clockwise or counterclockwise progress around the loop.
+   */
   static strategyRunner(
     chain: Chain,
     playerStorage: Node[],
@@ -45,6 +58,13 @@ class Lookup {
     }
   }
 
+  /**
+   * Chooses one next dot from the current direction and appends it when the loop is still open.
+   * @param directionInstance The direction rule used for this step.
+   * @param chain The walk being extended.
+   * @param playerStorage The mover's dots the walk may step to.
+   * @param generalDirection Clockwise or counterclockwise progress around the loop.
+   */
   static facade(
     directionInstance: ISubstrategy,
     chain: Chain,
@@ -70,6 +90,12 @@ class Lookup {
     }
   }
 
+  /**
+   * Prefers a diagonal step from the tail, then the candidate closest to the first dot.
+   * @param candidates The possible next steps.
+   * @param tail The latest dot in the walk.
+   * @param head The first dot in the walk.
+   */
   static properNodeFromMultiple(candidates: NextNode[], tail: Node, head: Node): NextNode {
     const diagonal = candidates.filter((candidate) => {
       const dx = Math.abs(candidate.node.x - tail.x);

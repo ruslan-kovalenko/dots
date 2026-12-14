@@ -10,6 +10,13 @@ class Node {
   partOfChain: boolean;
   isTrapped: boolean;
 
+  /**
+   * Creates one dot at a grid intersection for a player.
+   * @param x The grid column.
+   * @param y The grid row.
+   * @param player The owner of the dot.
+   * @param coordinate The intersection this dot occupies.
+   */
   constructor(x: number, y: number, player: Player, coordinate: Coordinate) {
     this.x = x;
     this.y = y;

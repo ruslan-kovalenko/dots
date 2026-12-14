@@ -6,6 +6,10 @@ import { previewCapture } from "./preview-capture";
 
 type Cell = { x: number; y: number };
 
+/**
+ * Chooses the computer's next free cell: a capture, then a block, then a neighbor of the latest dot.
+ * @param order The computer's playing order.
+ */
 export function chooseMove(order: Order): Cell | null {
   const me = Match.players.find((player) => player.order === order);
   const rival = Match.players.find((player) => player.order === (order === 1 ? 2 : 1));
@@ -31,10 +35,19 @@ export function chooseMove(order: Order): Cell | null {
   return point(nearest(free));
 }
 
+/**
+ * Copies only the grid position from a cell.
+ * @param cell The cell whose position is kept.
+ */
 function point(cell: Cell): Cell {
   return { x: cell.x, y: cell.y };
 }
 
+/**
+ * Keeps the free cells that are one step, including diagonally, from any of the given dots.
+ * @param dots The dots that define the neighborhood.
+ * @param free The unoccupied cells to filter.
+ */
 function adjacent(dots: Cell[], free: Cell[]): Cell[] {
   return free.filter((cell) =>
     dots.some((dot) => {
@@ -45,6 +58,11 @@ function adjacent(dots: Cell[], free: Cell[]): Cell[] {
   );
 }
 
+/**
+ * Returns the candidate that imprisons the most opponent dots, nearest the center on a tie.
+ * @param player The player imagined to place the dot.
+ * @param cells The free cells worth trying.
+ */
 function bestCapture(player: Player, cells: Cell[]): Cell | null {
   const scored = cells
     .map((cell) => ({ cell, score: previewCapture(player, cell.x, cell.y) }))
@@ -54,12 +72,20 @@ function bestCapture(player: Player, cells: Cell[]): Cell | null {
   return nearest(scored.filter((item) => item.score === top).map((item) => item.cell));
 }
 
+/**
+ * Returns the cell closest to the center of the board, breaking ties toward smaller coordinates.
+ * @param cells The cells to compare.
+ */
 function nearest(cells: Cell[]): Cell {
   const xs = CoordinateService.coordinates.map((cell) => cell.x);
   const ys = CoordinateService.coordinates.map((cell) => cell.y);
   const centerX = (Math.min(...xs) + Math.max(...xs)) / 2;
   const centerY = (Math.min(...ys) + Math.max(...ys)) / 2;
   return cells.slice().sort((a, b) => {
+    /**
+     * Measures how far a cell sits from the board center.
+     * @param cell The candidate cell.
+     */
     const distance = (cell: Cell) => (cell.x - centerX) ** 2 + (cell.y - centerY) ** 2;
     const delta = distance(a) - distance(b);
     if (delta !== 0) return delta;

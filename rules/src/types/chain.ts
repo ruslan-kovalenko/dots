@@ -8,6 +8,11 @@ class Chain {
   chained?: boolean;
   length: number;
 
+  /**
+   * Starts a loop walk from one of the mover's dots.
+   * @param start The first dot in the walk.
+   * @param activePlayer The player whose dots form the loop.
+   */
   constructor(start: Node, activePlayer: Player) {
     this.head = null;
     this.tail = null;
@@ -17,6 +22,10 @@ class Chain {
     this.push(start);
   }
 
+  /**
+   * Appends a dot to the end of the walk.
+   * @param node The next dot in the loop.
+   */
   push(node: Node): Chain {
     if (this.length === 0) {
       this.head = node;
@@ -30,6 +39,9 @@ class Chain {
     return this;
   }
 
+  /**
+   * Lists the walk's dots in order, stopping if the links ever cycle.
+   */
   points(): { x: number; y: number }[] {
     const points: { x: number; y: number }[] = [];
     let current = this.head;
@@ -42,6 +54,10 @@ class Chain {
     return points;
   }
 
+  /**
+   * Reports whether a dot is already one of the walk's positions.
+   * @param newNode The dot to look for.
+   */
   isNodeInCurrentChain(newNode: Node): boolean {
     let current = this.head;
 
@@ -53,6 +69,10 @@ class Chain {
     return false;
   }
 
+  /**
+   * Marks the walk closed when the candidate is the first dot.
+   * @param candidate The dot just chosen as the next step.
+   */
   checkForCompleteChain(candidate: Node): boolean {
     if (!this.head) return false;
 

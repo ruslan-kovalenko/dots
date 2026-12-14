@@ -5,6 +5,15 @@ export interface GridPoint {
   y: number;
 }
 
+/**
+ * Converts a mouse offset on the displayed canvas into the bitmap used for drawing.
+ * @param offsetX The horizontal mouse offset on the displayed canvas.
+ * @param offsetY The vertical mouse offset on the displayed canvas.
+ * @param canvasWidth The bitmap width.
+ * @param canvasHeight The bitmap height.
+ * @param clientWidth The displayed width.
+ * @param clientHeight The displayed height.
+ */
 export function eventToBitmap(
   offsetX: number,
   offsetY: number,
@@ -19,6 +28,12 @@ export function eventToBitmap(
   };
 }
 
+/**
+ * Finds the intersection within a short snap distance of a bitmap point.
+ * @param bitmapX The horizontal bitmap position.
+ * @param bitmapY The vertical bitmap position.
+ * @param coordinates The intersections that can receive a dot.
+ */
 export function nearestIntersection(bitmapX: number, bitmapY: number, coordinates: GridPoint[]): GridPoint | undefined {
   const deviation = 15;
   return coordinates.find(

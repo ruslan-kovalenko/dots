@@ -1,3 +1,10 @@
+/**
+ * Decides the end-game note and whether this player may still confirm.
+ * @param phase The current match phase.
+ * @param endRequests The orders that have already asked to stop.
+ * @param localOrder This window's playing order.
+ * @param opponent Whether the match is against a person or the computer.
+ */
 export function endRequestView(
   phase: "waiting" | "playing" | "ended",
   endRequests: (1 | 2)[],

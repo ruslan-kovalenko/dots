@@ -22,6 +22,13 @@ export interface PaintIntersection extends PaintPoint {
 
 export const PLAYER_COLORS = PLAYER_COLOR;
 
+/**
+ * Draws the grid, captured areas, and dots onto the game canvas.
+ * @param ctx The drawing surface of the game canvas.
+ * @param intersections The grid points, including their pixel offsets.
+ * @param dots The placed dots and whether each is imprisoned.
+ * @param areas The closed loops to outline and fill.
+ */
 export function paintGame(
   ctx: CanvasRenderingContext2D,
   intersections: PaintIntersection[],

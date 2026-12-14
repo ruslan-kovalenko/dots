@@ -4,6 +4,12 @@ import CoordinateService from "../services/coordinate.service";
 import NodeStorage from "../services/node-storage.service";
 import ScoreService from "../services/score.service";
 
+/**
+ * Counts how many opponent dots one pretend placement would imprison, then restores the board.
+ * @param player The player imagined to place the dot.
+ * @param x The grid column of the pretend dot.
+ * @param y The grid row of the pretend dot.
+ */
 export function previewCapture(player: Player, x: number, y: number): number {
   const storage = NodeStorage.storage || [];
   const nodeSnap = storage.map((node) => ({

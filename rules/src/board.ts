@@ -1,6 +1,12 @@
 import Coordinate from "./types/coordinate";
 import constants from "./types/constants";
 
+/**
+ * Builds every intersection on the current board, with grid coordinates and pixel offsets.
+ * @param width The board width in pixels.
+ * @param height The board height in pixels.
+ * @param gap The pixel distance between neighboring intersections.
+ */
 export function buildIntersections(
   width = constants.CANVAS_WIDTH,
   height = constants.CANVAS_HEIGHT,

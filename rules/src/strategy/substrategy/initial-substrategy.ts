@@ -9,6 +9,16 @@ import RightSubstrategy from './right-substrategy';
 import { GeneralDirection } from '../lookup-direction';
 
 class InitialSubstrategy implements ISubstrategy {
+  /**
+   * Finds the first step of a loop, preferring a diagonal neighbor.
+   * @param prevNeighbor The starting dot of the walk.
+   * @param storageNodes The mover's dots that can form that first step.
+   */
+  /**
+   * Finds the first step of a loop, preferring a diagonal neighbor.
+   * @param prevNeighbor The starting dot of the walk.
+   * @param storageNodes The mover's dots that can form that first step.
+   */
   nextNodeFilterSearch(prevNeighbor: Node, storageNodes: Node[]): NextNode[] {
     const { x: prevNeightborX, y: prevNeighborY } = prevNeighbor;
     const result: NextNode[] = [];

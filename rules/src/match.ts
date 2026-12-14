@@ -45,6 +45,9 @@ class Match {
   static players: Player[] = [];
   static opponent: Opponent = null;
 
+  /**
+   * Clears the match, the dots, and the board back to an empty waiting game.
+   */
   static reset(): void {
     this.phase = "waiting";
     this.activeOrder = null;
@@ -59,6 +62,10 @@ class Match {
     ChainService.drawnSignatures = [];
   }
 
+  /**
+   * Copies the seated players and starts play when both orders are present.
+   * @param players The people and computer currently seated.
+   */
   static sync(players: Player[]): void {
     this.players = players.filter((player) => player.order === 1 || player.order === 2);
     if (this.phase === "waiting" && this.players.some((player) => player.order === 1) && this.players.some((player) => player.order === 2)) {
@@ -69,12 +76,22 @@ class Match {
     }
   }
 
+  /**
+   * Records whether the first player is waiting for a person or for the computer.
+   * @param kind The opponent the first player chose.
+   */
   static chooseOpponent(kind: "person" | "computer"): void {
     if (this.phase !== "waiting") return;
     if (!this.players.some((player) => player.order === 1) || this.players.some((player) => player.order === 2)) return;
     this.opponent = kind;
   }
 
+  /**
+   * Places one dot for the active player and passes the turn when the placement is legal.
+   * @param order The player who is trying to move.
+   * @param x The grid column of the intersection.
+   * @param y The grid row of the intersection.
+   */
   static place(order: Order, x: number, y: number): boolean {
     if (this.phase !== "playing" || order !== this.activeOrder) return false;
 
@@ -93,6 +110,10 @@ class Match {
     return true;
   }
 
+  /**
+   * Records a request to stop, ending a computer game at once and a two-person game only after both agree.
+   * @param order The player who asked to stop.
+   */
   static requestEnd(order: Order): void {
     if (this.phase !== "playing") return;
     if (this.opponent === "computer") {
@@ -105,6 +126,9 @@ class Match {
     if (this.endRequests.includes(1) && this.endRequests.includes(2)) this.finish();
   }
 
+  /**
+   * Returns a copy of the match that clients can draw.
+   */
   static snapshot(): GameState {
     return {
       phase: this.phase,
@@ -129,6 +153,10 @@ class Match {
     };
   }
 
+  /**
+   * Adds any new imprisoned opponent dots to the mover's score and records the area.
+   * @param player The player who just placed a dot.
+   */
   private static capture(player: Player): void {
     const [added, outlines] = ScoreService.getPlayerScore(player);
     this.scores[player.order] += added;
@@ -145,6 +173,9 @@ class Match {
     });
   }
 
+  /**
+   * Reports whether any intersection can still receive a dot.
+   */
   private static hasFree(): boolean {
     return CoordinateService.coordinates.some((coordinate) => {
       if (coordinate.isTrapped) return false;
@@ -152,6 +183,9 @@ class Match {
     });
   }
 
+  /**
+   * Ends the match and names the winner from the imprisoned-dot totals.
+   */
   private static finish(): void {
     if (this.phase === "ended") return;
     this.phase = "ended";

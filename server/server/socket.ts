@@ -6,14 +6,25 @@ import UserService from "../services/user.service";
 class SocketServer {
   private static instance: SocketServer | null = null;
 
+  /**
+   * Keeps socket setup on the single shared server object.
+   */
   private constructor() {}
 
+  /**
+   * Returns the one socket server, creating it the first time.
+   */
   static getInstance(): SocketServer {
     if (!SocketServer.instance) SocketServer.instance = new SocketServer();
 
     return SocketServer.instance;
   }
 
+  /**
+   * Seats a connecting player and listens for placements, opponent choice, and end requests.
+   * @param socket The connection that just opened.
+   * @param io The server used to broadcast the match.
+   */
   async onConnection(socket: Socket, io: Server): Promise<void> {
     console.log(`user ${socket.id} is connected.`);
 
@@ -71,6 +82,10 @@ class SocketServer {
     io.emit("get-node-storage", Match.snapshot());
   }
 
+  /**
+   * Clears the match and begins accepting socket connections.
+   * @param server The HTTP server the sockets attach to.
+   */
   start(server: unknown): void {
     Match.reset();
     const io = new Server(server as never, {

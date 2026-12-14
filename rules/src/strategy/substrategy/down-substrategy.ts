@@ -10,6 +10,18 @@ import RightSubstrategy from './right-substrategy';
 import { GeneralDirection } from '../lookup-direction';
 
 class DownSubstrategy implements ISubstrategy {
+  /**
+   * Finds the next loop step when the walk is moving downward.
+   * @param prevNeighbor The dot the walk just left.
+   * @param storageNodes The mover's dots that can form the next step.
+   * @param generalDirection Clockwise or counterclockwise progress around the loop.
+   */
+  /**
+   * Finds the next loop step when the walk is moving downward.
+   * @param prevNeighbor The dot the walk just left.
+   * @param storageNodes The mover's dots that can form the next step.
+   * @param generalDirection Clockwise or counterclockwise progress around the loop.
+   */
   nextNodeFilterSearch(prevNeighbor: Node, storageNodes: Node[], generalDirection: GeneralDirection): NextNode[] {
     const { x: prevNeightborX, y: prevNeighborY } = prevNeighbor;
     let result: NextNode[] = [];
