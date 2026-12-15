@@ -40,7 +40,8 @@ class SocketioService {
         }
       : {};
 
-    this.socket = io(import.meta.env.VITE_SOCKET_ENDPOINT, userPayload);
+    const endpoint = import.meta.env.VITE_SOCKET_ENDPOINT || window.location.origin;
+    this.socket = io(endpoint, userPayload);
     this.socket.on("register-player", (player: Player) => {
       PlayerService.setPlayer(player);
     });

@@ -5,6 +5,13 @@ https://en.wikipedia.org/wiki/Dots_(game)
 
 note: a bit simplified implementation. Here you can't surround already surrounded areas
 
+![A game in progress](docs/screenshot.png)
+
+### Play
+The game is deployed at https://dots-176763269369.us-central1.run.app/
+
+Open that address in two windows. The first window to connect plays red and moves first, the second plays blue.
+
 ### Project setup
 From the repository root:
 ```
