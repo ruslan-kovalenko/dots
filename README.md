@@ -5,7 +5,7 @@ https://en.wikipedia.org/wiki/Dots_(game)
 
 note: a bit simplified implementation. Here you can't surround already surrounded areas
 
-![A game in progress](docs/screenshot.png)
+![A game in progress](docs/screenshot-2.png)
 
 ### Play
 The game is deployed at https://dots-176763269369.us-central1.run.app/
